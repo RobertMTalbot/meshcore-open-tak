@@ -48,6 +48,14 @@ class MecpCodebook {
   String? category(String code) =>
       code.isEmpty ? null : _categories[code.substring(0, 1)];
 
+  /// The categories in the pack's order, as (letter, name).
+  Iterable<(String, String)> get categories =>
+      _categories.entries.map((e) => (e.key, e.value));
+
+  /// The codes of category [letter], in the pack's order.
+  Iterable<String> codesIn(String letter) =>
+      _codes.keys.where((c) => c.startsWith(letter));
+
   static const _packs = {
     'cs',
     'de',

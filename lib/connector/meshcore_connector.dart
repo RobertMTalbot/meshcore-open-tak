@@ -12911,6 +12911,8 @@ class MeshCoreConnector extends ChangeNotifier {
         trimmed.startsWith('im3:') ||
         trimmed.startsWith('im4:') ||
         isVoxControlText(trimmed) ||
+        // MECP is plain text any client can read (lib/mecp/).
+        mecp.Message.tryParse(trimmed) != null ||
         OtpSyncService.looksLikeSyncMessage(trimmed) ||
         (isContactOtpEnabled(contact.publicKeyHex) &&
             OtpService.looksLikeCiphertextHex(trimmed));
@@ -12965,6 +12967,8 @@ class MeshCoreConnector extends ChangeNotifier {
         trimmed.startsWith('im3:') ||
         trimmed.startsWith('im4:') ||
         isVoxControlText(trimmed) ||
+        // MECP is plain text any client can read (lib/mecp/).
+        mecp.Message.tryParse(trimmed) != null ||
         OtpSyncService.looksLikeSyncMessage(trimmed) ||
         // z2-framed channel ciphertext (see OtpChannelOffsetService) isn't
         // pure hex any more (it has the offset + a pipe ahead of the hex),

@@ -15416,6 +15416,180 @@ abstract class AppLocalizations {
   /// **'App: {name}'**
   String mecp_app(String name);
 
+  /// No description provided for @mecp_composeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {max} bytes'**
+  String mecp_composeBytes(int used, int max);
+
+  /// No description provided for @mecp_composeCallsign.
+  ///
+  /// In en, this message translates to:
+  /// **'Callsign'**
+  String get mecp_composeCallsign;
+
+  /// No description provided for @mecp_composeCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get mecp_composeCodes;
+
+  /// No description provided for @mecp_composeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This tells {recipient} that a life is in danger, and can sound an alarm on phones that receive it.'**
+  String mecp_composeConfirmBody(String recipient);
+
+  /// No description provided for @mecp_composeConfirmNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is not in it.'**
+  String get mecp_composeConfirmNoPosition;
+
+  /// No description provided for @mecp_composeConfirmRadioPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'The position in it is the one set on the radio, not where your phone is now.'**
+  String get mecp_composeConfirmRadioPosition;
+
+  /// No description provided for @mecp_composeLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the position from this phone...'**
+  String get mecp_composeLocating;
+
+  /// No description provided for @mecp_composePositionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'From the GPS of this phone'**
+  String get mecp_composePositionOff;
+
+  /// No description provided for @mecp_composeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a real MAYDAY?'**
+  String get mecp_composeConfirmTitle;
+
+  /// No description provided for @mecp_composeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get mecp_composeDetails;
+
+  /// No description provided for @mecp_composeDrill.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a drill'**
+  String get mecp_composeDrill;
+
+  /// No description provided for @mecp_composeDrillHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds code D01, so nobody takes it for a real emergency.'**
+  String get mecp_composeDrillHelp;
+
+  /// No description provided for @mecp_composeEta.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA in minutes'**
+  String get mecp_composeEta;
+
+  /// No description provided for @mecp_composeIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a severity and at least one code.'**
+  String get mecp_composeIncomplete;
+
+  /// No description provided for @mecp_composeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'An emergency or status message to {recipient} that any MECP app can read.'**
+  String mecp_composeIntro(String recipient);
+
+  /// No description provided for @mecp_composeNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No code matches.'**
+  String get mecp_composeNoMatch;
+
+  /// No description provided for @mecp_composeNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'No position from GPS or the radio'**
+  String get mecp_composeNoPosition;
+
+  /// No description provided for @mecp_composeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get mecp_composeNote;
+
+  /// No description provided for @mecp_composePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of people'**
+  String get mecp_composePeople;
+
+  /// No description provided for @mecp_composePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Include my position'**
+  String get mecp_composePosition;
+
+  /// No description provided for @mecp_composePositionGps.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} (GPS)'**
+  String mecp_composePositionGps(String position);
+
+  /// No description provided for @mecp_composePositionRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone GPS. This is the position set on the radio, which may be out of date: {position}'**
+  String mecp_composePositionRadio(String position);
+
+  /// No description provided for @mecp_composePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get mecp_composePreview;
+
+  /// No description provided for @mecp_composeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Place or group tag, like base-camp'**
+  String get mecp_composeReference;
+
+  /// No description provided for @mecp_composeReferenceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Only A to Z, digits and hyphens'**
+  String get mecp_composeReferenceError;
+
+  /// No description provided for @mecp_composeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search codes'**
+  String get mecp_composeSearch;
+
+  /// No description provided for @mecp_composeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get mecp_composeSend;
+
+  /// No description provided for @mecp_composeSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get mecp_composeSeverity;
+
+  /// No description provided for @mecp_composeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MECP message'**
+  String get mecp_composeTitle;
+
   /// No description provided for @mecp_language.
   ///
   /// In en, this message translates to:

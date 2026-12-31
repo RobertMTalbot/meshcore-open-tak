@@ -3,6 +3,8 @@
 
 import 'dart:convert';
 
+import 'package:mecp/mecp.dart' as mecp;
+
 /// The callsign convention's form of [callsign] (§6.1: `~` and up to 12
 /// letters, digits and `/`), or null if nothing is left of it.
 String? mecpCallsign(String callsign) {
@@ -51,7 +53,7 @@ String mecpSosLine({
   final call = mecpCallsign(callsign);
   final head = [
     hasPos ? 'MECP/0/C01 P05' : 'MECP/0/C01',
-    if (hasPos) '${lat.toStringAsFixed(5)},${lon.toStringAsFixed(5)}',
+    if (hasPos) '${mecp.Gps(lat: lat, lon: lon)}',
     if (call != null) '~$call',
   ].join(' ');
   final limit = maxBytes > 200 ? 200 : maxBytes;
@@ -67,4 +69,63 @@ String mecpSosLine({
 String mecpAllClearLine({String callsign = ''}) {
   final call = mecpCallsign(callsign);
   return call == null ? 'MECP/3/R07' : 'MECP/3/R07 ~$call';
+}
+
+/// [reference] in the reference convention's form (§6.1: lowercase letters,
+/// digits and single hyphens, without the `#`), or null if it can't be one.
+String? mecpReference(String reference) {
+  final s = reference
+      .trim()
+      .replaceFirst('#', '')
+      .toLowerCase()
+      .replaceAll(RegExp(r'[\s_-]+'), '-')
+      .replaceAll(RegExp(r'^-|-$'), '');
+  return RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(s) ? s : null;
+}
+
+/// A message composed by hand in its §6.6 canonical form, or null without a
+/// code. [etaMinutes] only goes with R03. Nothing is cut to fit: throws an
+/// [mecp.EncodeException] over MECP's 200 bytes (§6.1), or for a value that
+/// can't be encoded (a position out of range).
+String? mecpLine({
+  required int severity,
+  required Set<String> codes,
+  double? lat,
+  double? lon,
+  String callsign = '',
+  String reference = '',
+  int? pax,
+  int? etaMinutes,
+  String note = '',
+}) {
+  if (codes.isEmpty) return null;
+  final gps = lat != null && lon != null ? mecp.Gps(lat: lat, lon: lon) : null;
+  final call = mecpCallsign(callsign);
+  final ref = mecpReference(reference);
+  final people = pax != null && pax > 0 ? pax : null;
+  final eta = codes.contains('R03') && etaMinutes != null && etaMinutes > 0
+      ? Duration(minutes: etaMinutes)
+      : null;
+  var text = _oneLine(note);
+  // Right after the codes, "M25 closed" would read as one more code. Codes
+  // are case-sensitive, so "m25 closed" is text.
+  final hasValues =
+      gps != null ||
+      call != null ||
+      ref != null ||
+      people != null ||
+      eta != null;
+  if (!hasValues && RegExp(r'^[A-Z][0-9]{2}(?: |$)').hasMatch(text)) {
+    text = text[0].toLowerCase() + text.substring(1);
+  }
+  return mecp.Message(
+    severity: severity,
+    codes: codes.toList(),
+    gps: gps,
+    callsign: call,
+    reference: ref,
+    pax: people,
+    duration: eta,
+    freetextTail: text.isEmpty ? null : text,
+  ).encode();
 }

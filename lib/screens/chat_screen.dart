@@ -66,6 +66,7 @@ import 'channel_message_path_screen.dart';
 import 'chat_compression_screen.dart';
 import 'contacts_screen.dart' show confirmRemoveContact;
 import 'map_screen.dart';
+import 'mecp_compose_screen.dart';
 import 'otp_pad_screen.dart';
 import 'repeater_hub_screen.dart';
 import '../widgets/emoji_picker.dart';
@@ -1338,6 +1339,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             label: context.l10n.chat_shareMyLocation,
           ),
           ChatComposerAction(
+            id: 'mecp',
+            icon: Icons.emergency_outlined,
+            label: context.l10n.mecp_composeTitle,
+          ),
+          ChatComposerAction(
             id: 'share-contact',
             icon: Icons.person_add_alt,
             label: context.l10n.contactShare_shareAction,
@@ -1382,6 +1388,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             _openMcoimgEditor();
           case 'send-my-location':
             _shareMyLocation(context.read<MeshCoreConnector>());
+          case 'mecp':
+            _composeMecp(context.read<MeshCoreConnector>());
           case 'share-contact':
             showShareContactSheet(
               context,
@@ -1644,6 +1652,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       source?.dispose();
       square?.dispose();
     }
+  }
+
+  /// Opens the MECP form. Its line goes out as it is: no translation, which
+  /// would make it unreadable to MECP clients.
+  Future<void> _composeMecp(MeshCoreConnector connector) {
+    final contact = _resolveContact(connector);
+    return showMecpCompose(
+      context,
+      recipient: contact.name,
+      maxBytes: connector.isContactOtpEnabled(contact.publicKeyHex)
+          ? OtpChunkService.maxChunkedPlaintextBytesForContact()
+          : maxContactMessageBytes(),
+      guard: _sendGuard,
+      send: (line) => connector.sendMessage(_resolveContact(connector), line),
+    );
   }
 
   Future<void> _sendMessage(MeshCoreConnector connector) {

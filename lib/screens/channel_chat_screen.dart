@@ -113,6 +113,7 @@ import 'chat_compression_screen.dart';
 import 'channels_screen.dart' show confirmDeleteChannel, showEditChannelSheet;
 import 'channel_message_path_screen.dart';
 import 'map_screen.dart';
+import 'mecp_compose_screen.dart';
 import 'region_management_screen.dart';
 import '../storage/region_store.dart';
 import '../vox/aeic_hd_repair.dart';
@@ -4813,6 +4814,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
               label: context.l10n.chat_shareMyLocation,
             ),
           ChatComposerAction(
+            id: 'mecp',
+            icon: Icons.emergency_outlined,
+            label: context.l10n.mecp_composeTitle,
+          ),
+          ChatComposerAction(
             id: 'share-contact',
             icon: Icons.person_add_alt,
             label: context.l10n.contactShare_shareAction,
@@ -4864,6 +4870,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
             _openMcoimgEditor();
           case 'send-my-location':
             _shareMyLocation(context.read<MeshCoreConnector>());
+          case 'mecp':
+            _composeMecp(context.read<MeshCoreConnector>());
           case 'share-contact':
             showShareContactSheet(
               context,
@@ -4889,6 +4897,20 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
       logTag: 'ChannelChat',
       send: (markerText) =>
           connector.sendChannelMessage(widget.channel, markerText),
+    );
+  }
+
+  /// Opens the MECP form. Its line goes out as it is: no translation and no
+  /// reply prefix, which would make it unreadable to MECP clients.
+  Future<void> _composeMecp(MeshCoreConnector connector) {
+    return showMecpCompose(
+      context,
+      recipient: widget.channel.name,
+      maxBytes: connector.isChannelOtpEnabled(widget.channel.index)
+          ? OtpService.maxPlaintextBytesForChannel(connector.selfName)
+          : maxChannelMessageBytes(connector.selfName),
+      guard: _sendGuard,
+      send: (line) => connector.sendChannelMessage(widget.channel, line),
     );
   }
 

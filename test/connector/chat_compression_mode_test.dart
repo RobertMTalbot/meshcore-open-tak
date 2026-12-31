@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/models/chat_compression_mode.dart';
+import 'package:meshcore_open/models/contact.dart';
 import 'package:meshcore_open/review_mode/review_radio.dart';
 import 'package:meshcore_open/services/message_retry_service.dart';
 import 'package:meshcore_open/services/path_history_service.dart';
@@ -159,5 +162,32 @@ void main() {
     // A refused write does not block later ones.
     await connector.setChannelCompressionMode(1, ChatCompressionMode.smaz);
     expect(connector.channelCompressionMode(1), ChatCompressionMode.smaz);
+  });
+
+  test('an MECP line goes out as plain text whatever the mode', () async {
+    // The same words without MECP/ in front are changed by each mode.
+    const samples = {
+      ChatCompressionMode.smaz:
+          '2/T01 the road is closed at the north end of the lake and the '
+          'water is on the road to the east',
+      ChatCompressionMode.cyr2lat: '2/T01 дорога закрыта',
+    };
+    final contact = Contact(
+      publicKey: Uint8List.fromList(List<int>.filled(32, 0x11)),
+      name: 'Hill',
+      type: 1,
+      pathLength: 0,
+      path: Uint8List(0),
+      lastSeen: DateTime.now(),
+    );
+    for (final MapEntry(key: mode, value: text) in samples.entries) {
+      final line = 'MECP/$text';
+      await connector.setChannelCompressionMode(1, mode);
+      await connector.setContactCompressionMode(_contactKey, mode);
+      expect(connector.prepareChannelOutboundText(1, line), line);
+      expect(connector.prepareContactOutboundText(contact, line), line);
+      expect(connector.prepareChannelOutboundText(1, text), isNot(text));
+      expect(connector.prepareContactOutboundText(contact, text), isNot(text));
+    }
   });
 }

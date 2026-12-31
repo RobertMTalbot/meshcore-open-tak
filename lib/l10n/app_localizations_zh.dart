@@ -8791,6 +8791,105 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String mecp_composeBytes(int used, int max) {
+    return '$used / $max bytes';
+  }
+
+  @override
+  String get mecp_composeCallsign => 'Callsign';
+
+  @override
+  String get mecp_composeCodes => 'Codes';
+
+  @override
+  String mecp_composeConfirmBody(String recipient) {
+    return 'This tells $recipient that a life is in danger, and can sound an alarm on phones that receive it.';
+  }
+
+  @override
+  String get mecp_composeConfirmNoPosition => 'Your position is not in it.';
+
+  @override
+  String get mecp_composeConfirmRadioPosition =>
+      'The position in it is the one set on the radio, not where your phone is now.';
+
+  @override
+  String get mecp_composeLocating => 'Getting the position from this phone...';
+
+  @override
+  String get mecp_composePositionOff => 'From the GPS of this phone';
+
+  @override
+  String get mecp_composeConfirmTitle => 'Send a real MAYDAY?';
+
+  @override
+  String get mecp_composeDetails => 'Details';
+
+  @override
+  String get mecp_composeDrill => 'This is a drill';
+
+  @override
+  String get mecp_composeDrillHelp =>
+      'Adds code D01, so nobody takes it for a real emergency.';
+
+  @override
+  String get mecp_composeEta => 'ETA in minutes';
+
+  @override
+  String get mecp_composeIncomplete => 'Pick a severity and at least one code.';
+
+  @override
+  String mecp_composeIntro(String recipient) {
+    return 'An emergency or status message to $recipient that any MECP app can read.';
+  }
+
+  @override
+  String get mecp_composeNoMatch => 'No code matches.';
+
+  @override
+  String get mecp_composeNoPosition => 'No position from GPS or the radio';
+
+  @override
+  String get mecp_composeNote => 'Note';
+
+  @override
+  String get mecp_composePeople => 'Number of people';
+
+  @override
+  String get mecp_composePosition => 'Include my position';
+
+  @override
+  String mecp_composePositionGps(String position) {
+    return '$position (GPS)';
+  }
+
+  @override
+  String mecp_composePositionRadio(String position) {
+    return 'No phone GPS. This is the position set on the radio, which may be out of date: $position';
+  }
+
+  @override
+  String get mecp_composePreview => 'Preview';
+
+  @override
+  String get mecp_composeReference => 'Place or group tag, like base-camp';
+
+  @override
+  String get mecp_composeReferenceError => 'Only A to Z, digits and hyphens';
+
+  @override
+  String get mecp_composeSearch => 'Search codes';
+
+  @override
+  String get mecp_composeSend => 'Send';
+
+  @override
+  String get mecp_composeSeverity => 'Severity';
+
+  @override
+  String get mecp_composeTitle => 'MECP message';
+
+  @override
   String mecp_language(String code) {
     return 'Language: $code';
   }

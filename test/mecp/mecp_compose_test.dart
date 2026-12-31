@@ -14,7 +14,7 @@ void main() {
     );
     expect(
       line,
-      'MECP/0/C01 P05 47.60620,-122.33210 ~JADET1000 twisted ankle on the trail',
+      'MECP/0/C01 P05 47.6062,-122.3321 ~JADET1000 twisted ankle on the trail',
     );
     final m = mecp.Message.tryParse(line)!;
     expect(m.severity, 0);
@@ -60,5 +60,89 @@ void main() {
       mecpSosLine(callsign: 'W0ABC', note: '\uFEFFstuck\u2028here'),
       'MECP/0/C01 ~W0ABC stuck here',
     );
+  });
+
+  group('a composed message', () {
+    test('has sorted codes, then the values, then the note', () {
+      final line = mecpLine(
+        severity: 1,
+        codes: {'R03', 'C01'},
+        lat: 39.7392,
+        lon: -104.9903,
+        callsign: 'w0abc',
+        reference: '#Base Camp',
+        pax: 2,
+        etaMinutes: 90,
+        note: ' north\n side\u00A0gate ',
+      )!;
+      expect(
+        line,
+        'MECP/1/C01 R03 39.7392,-104.9903 ~W0ABC #base-camp 2pax 1h30min '
+        'north side gate',
+      );
+      final m = mecp.Message.tryParse(line)!;
+      expect(m.severity, 1);
+      expect(m.gps!.lat, 39.7392);
+      expect(m.callsign, 'W0ABC');
+      expect(m.reference, 'base-camp');
+      expect(m.pax, 2);
+      expect(m.duration, const Duration(minutes: 90));
+      expect(m.freetextTail, 'north side gate');
+      expect(line, m.encode());
+    });
+
+    test('needs a code; everything else is optional', () {
+      expect(mecpLine(severity: 0, codes: {}), isNull);
+      expect(mecpLine(severity: 3, codes: {'L04'}), 'MECP/3/L04');
+    });
+
+    test('an ETA only goes with R03', () {
+      expect(
+        mecpLine(severity: 2, codes: {'C01'}, etaMinutes: 45),
+        'MECP/2/C01',
+      );
+    });
+
+    test('a note that starts like a code stays a note', () {
+      final line = mecpLine(severity: 2, codes: {'T01'}, note: 'M25 closed')!;
+      expect(line, 'MECP/2/T01 m25 closed');
+      final m = mecp.Message.tryParse(line)!;
+      expect(m.codes, ['T01']);
+      expect(m.freetextTail, 'm25 closed');
+    });
+
+    test('a value written in the note moves to its place', () {
+      expect(
+        mecpLine(severity: 3, codes: {'S01'}, note: 'bring 5pax'),
+        'MECP/3/S01 5pax bring',
+      );
+    });
+
+    test('a byte-order mark in the note is not sent or made a space', () {
+      expect(
+        mecpLine(severity: 3, codes: {'L04'}, note: '\uFEFFhut\uFEFFs ok'),
+        'MECP/3/L04 huts ok',
+      );
+    });
+
+    test('is refused over 200 bytes, not cut', () {
+      expect(
+        () => mecpLine(severity: 3, codes: {'L04'}, note: 'x' * 300),
+        throwsA(
+          isA<mecp.EncodeException>().having(
+            (e) => e.failure,
+            'failure',
+            mecp.EncodeFailure.tooLong,
+          ),
+        ),
+      );
+    });
+  });
+
+  test('references: lowercase letters, digits and single hyphens', () {
+    expect(mecpReference('Base__camp'), 'base-camp');
+    expect(mecpReference('#hut 2'), 'hut-2');
+    expect(mecpReference('café'), isNull);
+    expect(mecpReference('-'), isNull);
   });
 }

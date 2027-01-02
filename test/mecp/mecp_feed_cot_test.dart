@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meshcore_open/mecp/mecp.dart';
+import 'package:mecp/mecp.dart' as mecp;
 import 'package:meshcore_open/mecp/mecp_cot.dart';
 import 'package:meshcore_open/mecp/mecp_feed.dart';
 import 'package:meshcore_open/team/tak/cot.dart';
@@ -8,7 +8,7 @@ MecpEvent _event(String text, {String key = 'k1'}) => MecpEvent(
   key: key,
   sender: 'Ev6Super',
   where: '#mediamesh',
-  message: MecpMessage.tryParse(text)!,
+  message: mecp.Message.tryParse(text)!,
   at: DateTime(2026, 12, 14, 9),
 );
 
@@ -34,7 +34,7 @@ void main() {
         key: 'k2',
         sender: 'x',
         where: 'x',
-        message: MecpMessage.tryParse('MECP/3/R06')!,
+        message: mecp.Message.tryParse('MECP/3/R06')!,
         at: DateTime.now(),
       ),
     );

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mecp/mecp.dart' as mecp;
 import 'package:provider/provider.dart';
 
 import '../utils/app_logger.dart';
@@ -21,7 +22,6 @@ import '../helpers/cyr2lat.dart';
 import '../helpers/message_url_image_helper.dart';
 import '../helpers/path_helper.dart';
 import '../helpers/reaction_helper.dart';
-import '../mecp/mecp.dart';
 import '../widgets/mecp_card.dart';
 import '../widgets/chat_chrome.dart';
 import '../widgets/chat_meta_below.dart';
@@ -2788,14 +2788,12 @@ class _MessageBubble extends StatelessWidget {
         : null;
 
     // An MECP emergency or status line: shown decoded (lib/mecp/).
-    final mecp = MecpMessage.looksLike(messageText)
-        ? MecpMessage.tryParse(messageText)
-        : null;
+    final mecpMessage = mecp.Message.tryParse(messageText);
 
     Widget buildTextContent() {
-      if (mecp != null) {
+      if (mecpMessage != null) {
         return MecpCard(
-          message: mecp,
+          message: mecpMessage,
           textColor: textColor,
           fontSize: bodyFontSize * textScale,
         );

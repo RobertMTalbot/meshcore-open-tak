@@ -13,16 +13,16 @@ That one is MAYDAY: injury and severe bleeding, two people, at 39.7392, -104.990
 
 A channel or direct message that is an MECP line shows decoded in its bubble (`lib/widgets/mecp_card.dart`):
 
-- **Severity** as a coloured tag: MAYDAY (red), URGENT (orange), SAFETY (amber), ROUTINE (blue). A message with code D01 also carries a **DRILL** tag.
+- **Severity** as a coloured tag: MAYDAY (red), URGENT (orange), SAFETY (amber), ROUTINE (blue). A message with code D01 (drill) or D02 (test) also carries a **DRILL** tag.
 - **Each code** in plain language, in the app's language when MECP has a pack for it (21 languages; others show English), with the code beside it. A code the pack doesn't know shows "Unknown code".
 - **What the freetext carries**: people (`2pax`), position (tap it for the map), time (`@0630`, in the sender's local time: the message has no time zone), ETA (with code R03), callsign (`~OE7ABC`), reference (`#basecamp`), app designator (with a Private Use `U` code), and the language hint.
 - **The rest of the freetext** as written.
 
-Decoding follows MECP v1.5.0 (`lib/mecp/mecp.dart`, a port of the reference decoder) and passes the spec's 143 conformance vectors (`test/mecp/`).
+Decoding uses the [`mecp`](https://pub.dev/packages/mecp) package, which follows MECP v1.6.1 and passes the spec's 167 conformance vectors in its own CI. Extra, trailing or no-break spaces around the codes don't matter, so a MAYDAY typed with a stray space still alerts.
 
 ## MAYDAY alerts
 
-**MECP MAYDAY alerts** (App Settings → Notifications, on by default): an MECP MAYDAY in a channel or direct message alerts like a team SOS, at alarm importance, with the codes, people and position in the notification. It alerts even in a channel set to Mentions only, but not in a muted channel, and not for a drill (D01). A sender's MAYDAY alerts at most once a minute.
+**MECP MAYDAY alerts** (App Settings → Notifications, on by default): an MECP MAYDAY in a channel or direct message alerts like a team SOS, at alarm importance, with the codes, people and position in the notification. It alerts even in a channel set to Mentions only, but not in a muted channel, and not for a drill (D01) or test (D02). A sender's MAYDAY alerts at most once a minute.
 
 **Cover the screen** (under it, off by default): a MAYDAY that alerts also sounds the full-screen alarm a team SOS uses, with the decoded message, **Acknowledge and track (Bloodhound)** when it has a position, and **Acknowledge**.
 

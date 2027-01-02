@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mecp/mecp.dart' as mecp;
 import 'package:provider/provider.dart';
 
 import '../connector/meshcore_connector.dart';
@@ -31,7 +32,6 @@ import '../helpers/contact_share_message.dart';
 import '../helpers/marker_message.dart';
 import '../helpers/mention_autocomplete.dart';
 import '../helpers/message_search.dart';
-import '../mecp/mecp.dart';
 import '../widgets/mecp_card.dart';
 import '../widgets/chat_chrome.dart';
 import '../widgets/chat_meta_below.dart';
@@ -2267,14 +2267,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
     final readOnly = isRadioReadOnly(context.read<MeshCoreConnector>());
 
     // An MECP emergency or status line: shown decoded (lib/mecp/).
-    final mecp = MecpMessage.looksLike(message.text)
-        ? MecpMessage.tryParse(message.text)
-        : null;
+    final mecpMessage = mecp.Message.tryParse(message.text);
 
     Widget buildTextContent() {
-      if (mecp != null) {
+      if (mecpMessage != null) {
         return MecpCard(
-          message: mecp,
+          message: mecpMessage,
           textColor: textColor,
           fontSize: bodyFontSize * textScale,
         );

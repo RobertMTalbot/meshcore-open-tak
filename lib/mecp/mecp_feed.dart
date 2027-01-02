@@ -5,8 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-
-import 'mecp.dart';
+import 'package:mecp/mecp.dart' as mecp;
 
 /// One received MECP message.
 class MecpEvent {
@@ -19,7 +18,7 @@ class MecpEvent {
   /// Where it arrived: the channel's name, or the contact for a DM.
   final String where;
 
-  final MecpMessage message;
+  final mecp.Message message;
   final DateTime at;
 
   /// A MAYDAY that alerted (MECP MAYDAY alerts on, not a drill, not muted).
@@ -36,7 +35,7 @@ class MecpEvent {
     required this.at,
   });
 
-  MecpPosition? get position => message.position;
+  mecp.Gps? get position => message.gps;
 }
 
 class MecpFeed extends ChangeNotifier {

@@ -8,10 +8,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:mecp/mecp.dart' as mecp;
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
-import '../mecp/mecp.dart';
 import '../mecp/mecp_feed.dart';
 import '../vox/image_message_bubble.dart' show voxRgbToUiImage;
 import '../vox/voice_message_bubble.dart';
@@ -916,7 +916,7 @@ class TeamMapLayer extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                e.message.severity == MecpSeverity.mayday
+                e.message.severity == mecp.Severity.mayday
                     ? Icons.sos
                     : Icons.campaign,
                 size: 14,

@@ -1,10 +1,10 @@
-// MeshCore Open TAK: an MECP message (lib/mecp/mecp.dart) in a chat bubble,
+// MeshCore Open TAK: an MECP message (package:mecp) in a chat bubble,
 // in plain language from the MECP language packs.
 
 import 'package:flutter/material.dart';
+import 'package:mecp/mecp.dart' as mecp;
 
 import '../l10n/l10n.dart';
-import '../mecp/mecp.dart';
 import '../mecp/mecp_codebook.dart';
 import '../mecp/mecp_feed.dart';
 import '../screens/coordinate_map_screen.dart';
@@ -12,17 +12,17 @@ import '../theme/mesh_theme.dart';
 
 /// The colours of an MECP severity (§6.1: red, orange, amber, blue), with a
 /// text colour that reads on each in light and dark themes.
-(Color, Color) mecpSeverityColors(MecpSeverity s) => switch (s) {
-  MecpSeverity.mayday => (const Color(0xFFC62828), Colors.white),
-  MecpSeverity.urgent => (const Color(0xFFEF6C00), Colors.white),
-  MecpSeverity.safety => (const Color(0xFFFFB300), Colors.black),
-  MecpSeverity.routine => (const Color(0xFF1565C0), Colors.white),
+(Color, Color) mecpSeverityColors(mecp.Severity severity) => switch (severity) {
+  mecp.Severity.mayday => (const Color(0xFFC62828), Colors.white),
+  mecp.Severity.urgent => (const Color(0xFFEF6C00), Colors.white),
+  mecp.Severity.safety => (const Color(0xFFFFB300), Colors.black),
+  mecp.Severity.routine => (const Color(0xFF1565C0), Colors.white),
 };
 
 /// A decoded MECP message: its severity, what each code means, the values
 /// in its freetext, the rest of the freetext, and the line as sent.
 class MecpCard extends StatelessWidget {
-  final MecpMessage message;
+  final mecp.Message message;
 
   /// The bubble's text colour and size.
   final Color textColor;
@@ -49,7 +49,7 @@ class MecpCard extends StatelessWidget {
       builder: (context, snap) => snap.hasData
           ? _body(context, snap.data!)
           : Text(
-              message.canonical,
+              message.tryEncode() ?? '',
               style: MeshTheme.mono(color: textColor, fontSize: fontSize),
             ),
     );
@@ -106,7 +106,7 @@ class MecpCard extends StatelessWidget {
       return onTap == null ? line : InkWell(onTap: onTap, child: line);
     }
 
-    final pos = m.position;
+    final pos = m.gps;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -115,7 +115,7 @@ class MecpCard extends StatelessWidget {
           spacing: 6,
           runSpacing: 4,
           children: [
-            chip(book.severityName(m.severityLevel), bg, fg),
+            chip(book.severityName(m.severity.digit), bg, fg),
             if (m.isDrill)
               chip(l10n.mecp_drill, Colors.blueGrey.shade700, Colors.white),
           ],
@@ -146,27 +146,27 @@ class MecpCard extends StatelessWidget {
                 builder: (_) => CoordinateMapScreen(
                   latitude: pos.lat,
                   longitude: pos.lon,
-                  label: book.severityName(m.severityLevel),
+                  label: book.severityName(m.severity.digit),
                 ),
               ),
             ),
           ),
         if (m.timestamp != null)
-          row(Icons.schedule, l10n.mecp_senderTime(m.timestamp!)),
-        if (m.durationMinutes != null)
+          row(Icons.schedule, l10n.mecp_senderTime(mecpTime(m.timestamp!))),
+        if (m.duration != null)
           row(
             Icons.timer_outlined,
-            l10n.mecp_eta(mecpDuration(m.durationMinutes!)),
+            l10n.mecp_eta(mecpDuration(m.duration!.inMinutes)),
           ),
         if (m.callsign != null)
           row(Icons.badge_outlined, l10n.mecp_from(m.callsign!)),
         if (m.reference != null) row(Icons.tag, m.reference!),
         if (m.appDesignator != null)
           row(Icons.apps_outlined, l10n.mecp_app(m.appDesignator!)),
-        if (m.freetext.isNotEmpty)
+        if (m.freetextTail case final tail?)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(m.freetext, style: body),
+            child: Text(tail, style: body),
           ),
         Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -181,6 +181,12 @@ class MecpCard extends StatelessWidget {
     );
   }
 }
+
+/// An MECP timestamp as "HH:MM", in the sender's local time (the message
+/// carries no zone).
+String mecpTime(mecp.HourMinute time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
 
 /// An MECP duration in SI units: "45 min", "2 h", "1 h 30 min", "2 d".
 String mecpDuration(int minutes) {

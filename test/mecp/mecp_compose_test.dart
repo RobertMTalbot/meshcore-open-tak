@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:meshcore_open/mecp/mecp.dart';
+import 'package:mecp/mecp.dart' as mecp;
 import 'package:meshcore_open/mecp/mecp_compose.dart';
 
 void main() {
@@ -16,18 +16,18 @@ void main() {
       line,
       'MECP/0/C01 P05 47.60620,-122.33210 ~JADET1000 twisted ankle on the trail',
     );
-    final m = MecpMessage.tryParse(line)!;
-    expect(m.severity, MecpSeverity.mayday);
+    final m = mecp.Message.tryParse(line)!;
+    expect(m.severity, mecp.Severity.mayday);
     expect(m.codes, ['C01', 'P05']);
-    expect(m.position!.lat, 47.6062);
-    expect(m.position!.lon, -122.3321);
+    expect(m.gps!.lat, 47.6062);
+    expect(m.gps!.lon, -122.3321);
     expect(m.callsign, 'JADET1000');
-    expect(m.freetext, 'twisted ankle on the trail');
+    expect(m.freetextTail, 'twisted ankle on the trail');
   });
 
   test('no position, no callsign', () {
     expect(mecpSosLine(callsign: '🏳️‍⚧️'), 'MECP/0/C01');
-    expect(MecpMessage.tryParse(mecpSosLine())!.codes, ['C01']);
+    expect(mecp.Message.tryParse(mecpSosLine())!.codes, ['C01']);
   });
 
   test('fits the byte limit without splitting a character', () {
@@ -39,7 +39,7 @@ void main() {
       maxBytes: 120,
     );
     expect(utf8.encode(line).length, lessThanOrEqualTo(120));
-    expect(MecpMessage.tryParse(line), isNotNull);
+    expect(mecp.Message.tryParse(line), isNotNull);
   });
 
   test('callsigns: letters, digits and slashes, at most 12', () {
@@ -49,8 +49,8 @@ void main() {
   });
 
   test('the all-clear', () {
-    final m = MecpMessage.tryParse(mecpAllClearLine(callsign: 'Jade'))!;
-    expect(m.severity, MecpSeverity.routine);
+    final m = mecp.Message.tryParse(mecpAllClearLine(callsign: 'Jade'))!;
+    expect(m.severity, mecp.Severity.routine);
     expect(m.codes, ['R07']);
     expect(m.callsign, 'JADE');
   });

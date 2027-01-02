@@ -3,7 +3,8 @@
 // GeoChat line, both in English (TAK has no language of its own here).
 
 import '../team/tak/cot.dart';
-import '../widgets/mecp_card.dart' show mecpDuration, mecpSeverityColors;
+import '../widgets/mecp_card.dart'
+    show mecpDuration, mecpSeverityColors, mecpTime;
 import 'mecp_codebook.dart';
 import 'mecp_feed.dart';
 
@@ -13,20 +14,20 @@ import 'mecp_feed.dart';
 String mecpPlainText(MecpEvent e, MecpCodebook? book) {
   final m = e.message;
   final sev =
-      book?.severityName(m.severityLevel) ??
-      const ['MAYDAY', 'URGENT', 'SAFETY', 'ROUTINE'][m.severityLevel];
-  final pos = m.position;
+      book?.severityName(m.severity.digit) ??
+      const ['MAYDAY', 'URGENT', 'SAFETY', 'ROUTINE'][m.severity.digit];
+  final pos = m.gps;
   return [
     'MECP $sev${m.isDrill ? ' (drill)' : ''}',
     [for (final c in m.codes) book?.meaning(c) ?? c].join(', '),
     if (m.pax != null) '${m.pax} pax',
     if (pos != null)
       '${pos.lat.toStringAsFixed(5)}, ${pos.lon.toStringAsFixed(5)}',
-    if (m.timestamp != null) '@${m.timestamp} (sender local)',
-    if (m.durationMinutes != null) 'ETA ${mecpDuration(m.durationMinutes!)}',
+    if (m.timestamp != null) '@${mecpTime(m.timestamp!)} (sender local)',
+    if (m.duration != null) 'ETA ${mecpDuration(m.duration!.inMinutes)}',
     if (m.callsign != null) '~${m.callsign}',
     if (m.reference != null) '#${m.reference}',
-    if (m.freetext.isNotEmpty) m.freetext,
+    ?m.freetextTail,
   ].join(' · ');
 }
 
@@ -51,8 +52,8 @@ List<String> mecpCot(MecpEvent e, {MecpCodebook? book, bool geoChat = true}) {
   final pos = e.position;
   final (color, _) = mecpSeverityColors(e.message.severity);
   final sev =
-      book?.severityName(e.message.severityLevel) ??
-      const ['MAYDAY', 'URGENT', 'SAFETY', 'ROUTINE'][e.message.severityLevel];
+      book?.severityName(e.message.severity.digit) ??
+      const ['MAYDAY', 'URGENT', 'SAFETY', 'ROUTINE'][e.message.severity.digit];
   return [
     if (pos != null)
       cotEvent(

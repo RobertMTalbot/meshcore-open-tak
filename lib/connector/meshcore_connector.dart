@@ -8,8 +8,8 @@ import 'package:pointycastle/export.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_blue_plus_platform_interface/flutter_blue_plus_platform_interface.dart';
+import 'package:mecp/mecp.dart' as mecp;
 
-import '../mecp/mecp.dart';
 import '../mecp/mecp_codebook.dart';
 import '../mecp/mecp_feed.dart';
 import '../utils/advert_signature.dart';
@@ -13100,9 +13100,8 @@ class MeshCoreConnector extends ChangeNotifier {
     if (!(_appSettingsService?.settings.mecpMaydayAlerts ?? false)) {
       return false;
     }
-    if (!MecpMessage.looksLike(text)) return false;
-    final m = MecpMessage.tryParse(text);
-    if (m == null || m.severity != MecpSeverity.mayday || m.isDrill) {
+    final m = mecp.Message.tryParse(text);
+    if (m == null || m.severity != mecp.Severity.mayday || m.isDrill) {
       return false;
     }
     final now = DateTime.now();
@@ -13128,10 +13127,10 @@ class MeshCoreConnector extends ChangeNotifier {
       final rest = [
         codes.join(', '),
         if (m.pax != null) '${m.pax} pax',
-        if (m.position != null)
-          '${m.position!.lat.toStringAsFixed(5)}, '
-              '${m.position!.lon.toStringAsFixed(5)}',
-        if (m.freetext.isNotEmpty) m.freetext,
+        if (m.gps != null)
+          '${m.gps!.lat.toStringAsFixed(5)}, '
+              '${m.gps!.lon.toStringAsFixed(5)}',
+        ?m.freetextTail,
       ].join(' · ');
       await _notificationService.showTeamAlert(
         id: key.hashCode & 0x7fffffff,
@@ -13152,8 +13151,7 @@ class MeshCoreConnector extends ChangeNotifier {
     required String key,
     required DateTime at,
   }) {
-    if (!MecpMessage.looksLike(text)) return;
-    final m = MecpMessage.tryParse(text);
+    final m = mecp.Message.tryParse(text);
     if (m == null) return;
     MecpFeed.instance.add(
       MecpEvent(key: key, sender: sender, where: where, message: m, at: at),
